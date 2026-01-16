@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="auth.js" defer></script>
+</head>
+<body class="min-h-screen" style="background-image: url('img/1702362010.png'); background-size: cover; background-position: center;">
+    <div class="flex min-h-screen items-center justify-center px-4 py-12">
+        <div class="w-full max-w-md space-y-8 rounded-2xl bg-purple-500/20 backdrop-blur-md p-8 shadow-2xl ring-1 ring-white/30">
+            <div class="text-center">
+                <h1 class="text-4xl font-bold text-white mb-8">Login</h1>
+            </div>
+            <div id="errorMessage" class="hidden rounded-lg bg-red-500/20 border border-red-300/50 p-3 text-sm text-white mb-4"></div>
+            <form id="loginForm" action="#" method="post" class="space-y-6" aria-label="Login form">
+                <div class="space-y-2">
+                    <label for="email" class="block text-sm font-medium text-white">Username</label>
+                    <div class="relative">
+                        <input
+                            id="email"
+                            name="email"
+                            type="text"
+                            autocomplete="username"
+                            required
+                            aria-required="true"
+                            class="w-full rounded-lg border border-white/50 px-4 py-3 bg-transparent text-white placeholder:text-white/70 shadow-lg transition hover:border-white focus:border-white focus:outline-none focus:ring-2 focus:ring-white/50"
+                            placeholder="Username"
+                        />
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <label for="password" class="block text-sm font-medium text-white">Password</label>
+                    <div class="relative">
+                        <input
+                            id="password"
+                            name="password"
+                            type="password"
+                            autocomplete="current-password"
+                            required
+                            aria-required="true"
+                            class="w-full rounded-lg border border-white/50 px-4 py-3 bg-transparent text-white placeholder:text-white/70 shadow-lg transition hover:border-white focus:border-white focus:outline-none focus:ring-2 focus:ring-white/50"
+                            placeholder="Password"
+                        />
+                    </div>
+                </div>
+                <div class="flex items-center justify-between">
+                    <label class="flex items-center gap-2 text-sm text-white cursor-pointer">
+                        <input
+                            id="rememberMe"
+                            name="rememberMe"
+                            type="checkbox"
+                            class="h-4 w-4 rounded border-white/50 bg-transparent text-purple-600 focus:ring-2 focus:ring-white/50 focus:ring-offset-0"
+                        />
+                        Remember me
+                    </label>
+                    <a
+                        href="forgot-password.html"
+                        class="text-sm font-medium text-white hover:text-white/80 transition focus:outline-none focus:ring-2 focus:ring-white/50 rounded-md px-1 py-0.5"
+                    >
+                        Forgot password?
+                    </a>
+                </div>
+                <button
+                    type="submit"
+                    class="flex w-full justify-center rounded-full bg-white px-4 py-3 text-lg font-bold text-purple-600 shadow-lg transition hover:bg-white/90 focus:outline-none focus:ring-2 focus:ring-white/50"
+                >
+                    Login
+                </button>
+            </form>
+
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    const form = document.getElementById('loginForm');
+                    const errorMessage = document.getElementById('errorMessage');
+                    const usernameInput = document.getElementById('email');
+                    const passwordInput = document.getElementById('password');
+
+                    form.addEventListener('submit', function(e) {
+                        e.preventDefault();
+                        
+                        errorMessage.classList.add('hidden');
+                        
+                        const username = usernameInput.value.trim();
+                        const password = passwordInput.value;
+
+                        if (!username || !password) {
+                            errorMessage.textContent = 'Please enter both username and password';
+                            errorMessage.classList.remove('hidden');
+                            return;
+                        }
+
+                        // Check if auth.js is loaded and handle login
+                        if (typeof window.auth !== 'undefined' && typeof window.auth.handleLogin === 'function') {
+                            window.auth.handleLogin(username, password);
+                        } else {
+                            errorMessage.textContent = 'Authentication system not loaded. Please refresh the page.';
+                            errorMessage.classList.remove('hidden');
+                        }
+                    });
+
+                    // Display error messages from auth.js
+                    window.showLoginError = function(message) {
+                        errorMessage.textContent = message;
+                        errorMessage.classList.remove('hidden');
+                    };
+                });
+            </script>
+
+            <p class="text-center text-sm text-white">
+                Don't have an account?
+                <a
+                    href="signup.html"
+                    class="font-semibold text-white hover:text-white/80 transition focus:outline-none focus:ring-2 focus:ring-white/50 rounded-md px-1 py-0.5"
+                >
+                    Register
+                </a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

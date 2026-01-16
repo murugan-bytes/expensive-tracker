@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Expense Tracker - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="auth.js" defer></script>
+    <script src="expense.js" defer></script>
+    <script src="chart.js" defer></script>
+    <script src="app.js" defer></script>
+</head>
+<body class="min-h-screen" style="background-image: url('img/1702362010.png'); background-size: cover; background-position: center; background-attachment: fixed;">
+    <div class="min-h-screen px-4 py-8">
+        <!-- Header -->
+        <header class="max-w-7xl mx-auto mb-8">
+            <div class="rounded-2xl bg-purple-500/20 backdrop-blur-md p-6 shadow-2xl ring-1 ring-white/30">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div>
+                        <h1 class="text-3xl font-bold text-white mb-2">Expense Tracker</h1>
+                        <p class="text-white/80" id="welcomeMessage">Welcome back!</p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <input
+                            type="date"
+                            id="dateSelector"
+                            class="rounded-lg border border-white/50 px-4 py-2 bg-transparent text-white focus:border-white focus:outline-none focus:ring-2 focus:ring-white/50"
+                            value=""
+                        />
+                        <button
+                            onclick="window.auth.handleLogout()"
+                            class="px-4 py-2 rounded-full bg-white/20 hover:bg-white/30 text-white font-medium transition border border-white/50"
+                        >
+                            Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Left Column: Add Expense Form & Daily Report -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Add Expense Form -->
+                <div class="rounded-2xl bg-purple-500/20 backdrop-blur-md p-6 shadow-2xl ring-1 ring-white/30">
+                    <h2 class="text-2xl font-bold text-white mb-4">Add Expense</h2>
+                    <form id="addExpenseForm" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-white mb-2">Amount ($)</label>
+                                <input
+                                    type="number"
+                                    id="expenseAmount"
+                                    step="0.01"
+                                    min="0"
+                                    required
+                                    class="w-full rounded-lg border border-white/50 px-4 py-3 bg-transparent text-white placeholder:text-white/70 focus:border-white focus:outline-none focus:ring-2 focus:ring-white/50"
+                                    placeholder="0.00"
+                                />
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-white mb-2">Category</label>
+                                <div class="flex gap-2">
+                                    <select
+                                        id="expenseCategory"
+                                        required
+                                        class="flex-1 rounded-lg border border-white/50 px-4 py-3 bg-transparent text-white focus:border-white focus:outline-none focus:ring-2 focus:ring-white/50"
+                                    >
+                                        <option value="" class="bg-purple-600">Select Category</option>
+                                    </select>
+                                    <button
+                                        type="button"
+                                        onclick="openCategoryModal()"
+                                        class="px-4 py-3 rounded-lg bg-white/20 hover:bg-white/30 text-white border border-white/50 transition"
+                                        title="Manage Categories"
+                                    >
+                                        ⚙️
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-white mb-2">Description (Optional)</label>
+                            <input
+                                type="text"
+                                id="expenseDescription"
+                                class="w-full rounded-lg border border-white/50 px-4 py-3 bg-transparent text-white placeholder:text-white/70 focus:border-white focus:outline-none focus:ring-2 focus:ring-white/50"
+                                placeholder="Enter description..."
+                            />
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-white mb-2">Date</label>
+                            <input
+                                type="date"
+                                id="expenseDate"
+                                required
+                                class="w-full rounded-lg border border-white/50 px-4 py-3 bg-transparent text-white focus:border-white focus:outline-none focus:ring-2 focus:ring-white/50"
+                            />
+                        </div>
+                        <button
+                            type="submit"
+                            class="w-full rounded-full bg-white px-4 py-3 text-lg font-bold text-purple-600 shadow-lg transition hover:bg-white/90 focus:outline-none focus:ring-2 focus:ring-white/50"
+                        >
+                            Add Expense
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Daily Report -->
+                <div class="rounded-2xl bg-purple-500/20 backdrop-blur-md p-6 shadow-2xl ring-1 ring-white/30">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-2xl font-bold text-white">Daily Report</h2>
+                        <div class="text-right">
+                            <p class="text-sm text-white/70">Total for selected date</p>
+                            <p class="text-3xl font-bold text-white" id="dailyTotal">$0.00</p>
+                        </div>
+                    </div>
+                    <div id="dailyExpensesList" class="space-y-2">
+                        <p class="text-white/70 text-center py-8">No expenses for this date</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Analytics -->
+            <div class="space-y-6">
+                <!-- Quick Stats -->
+                <div class="rounded-2xl bg-purple-500/20 backdrop-blur-md p-6 shadow-2xl ring-1 ring-white/30">
+                    <h2 class="text-2xl font-bold text-white mb-4">Quick Stats</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <p class="text-sm text-white/70">Today's Total</p>
+                            <p class="text-2xl font-bold text-white" id="todayTotal">$0.00</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-white/70">This Month</p>
+                            <p class="text-2xl font-bold text-white" id="monthTotal">$0.00</p>
+                        </div>
+                        <div id="highestCategory">
+                            <p class="text-sm text-white/70">Highest Category</p>
+                            <p class="text-lg font-semibold text-white" id="highestCategoryName">-</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analytics Chart -->
+                <div class="rounded-2xl bg-purple-500/20 backdrop-blur-md p-6 shadow-2xl ring-1 ring-white/30">
+                    <h2 class="text-2xl font-bold text-white mb-4">Expense Analytics</h2>
+                    <div class="relative h-64">
+                        <canvas id="expenseChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Management Modal -->
+    <div id="categoryModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="rounded-2xl bg-purple-500/20 backdrop-blur-md p-6 shadow-2xl ring-1 ring-white/30 max-w-md w-full max-h-[80vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-2xl font-bold text-white">Manage Categories</h3>
+                <button
+                    onclick="closeCategoryModal()"
+                    class="text-white hover:text-white/80 text-2xl"
+                >
+                    ×
+                </button>
+            </div>
+            
+            <!-- Add New Category -->
+            <div class="mb-6 p-4 rounded-lg bg-white/10 border border-white/20">
+                <h4 class="text-lg font-semibold text-white mb-3">Add New Category</h4>
+                <div class="space-y-3">
+                    <input
+                        type="text"
+                        id="newCategoryName"
+                        placeholder="Category name"
+                        class="w-full rounded-lg border border-white/50 px-4 py-2 bg-transparent text-white placeholder:text-white/70 focus:border-white focus:outline-none focus:ring-2 focus:ring-white/50"
+                    />
+                    <div class="flex gap-2">
+                        <input
+                            type="color"
+                            id="newCategoryColor"
+                            value="#8b5cf6"
+                            class="h-10 w-20 rounded-lg border border-white/50 bg-transparent"
+                        />
+                        <button
+                            onclick="addNewCategory()"
+                            class="flex-1 rounded-lg bg-white px-4 py-2 text-purple-600 font-semibold hover:bg-white/90 transition"
+                        >
+                            Add
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category List -->
+            <div class="space-y-2" id="categoryList">
+                <!-- Categories will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Expense Modal -->
+    <div id="editExpenseModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="rounded-2xl bg-purple-500/20 backdrop-blur-md p-6 shadow-2xl ring-1 ring-white/30 max-w-md w-full">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-2xl font-bold text-white">Edit Expense</h3>
+                <button
+                    onclick="closeEditExpenseModal()"
+                    class="text-white hover:text-white/80 text-2xl"
+                >
+                    ×
+                </button>
+            </div>
+            <form id="editExpenseForm" class="space-y-4">
+                <input type="hidden" id="editExpenseId" />
+                <div>
+                    <label class="block text-sm font-medium text-white mb-2">Amount ($)</label>
+                    <input
+                        type="number"
+                        id="editExpenseAmount"
+                        step="0.01"
+                        min="0"
+                        required
+                        class="w-full rounded-lg border border-white/50 px-4 py-3 bg-transparent text-white placeholder:text-white/70 focus:border-white focus:outline-none focus:ring-2 focus:ring-white/50"
+                    />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-white mb-2">Category</label>
+                    <select
+                        id="editExpenseCategory"
+                        required
+                        class="w-full rounded-lg border border-white/50 px-4 py-3 bg-transparent text-white focus:border-white focus:outline-none focus:ring-2 focus:ring-white/50"
+                    >
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-white mb-2">Description</label>
+                    <input
+                        type="text"
+                        id="editExpenseDescription"
+                        class="w-full rounded-lg border border-white/50 px-4 py-3 bg-transparent text-white placeholder:text-white/70 focus:border-white focus:outline-none focus:ring-2 focus:ring-white/50"
+                    />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-white mb-2">Date</label>
+                    <input
+                        type="date"
+                        id="editExpenseDate"
+                        required
+                        class="w-full rounded-lg border border-white/50 px-4 py-3 bg-transparent text-white focus:border-white focus:outline-none focus:ring-2 focus:ring-white/50"
+                    />
+                </div>
+                <div class="flex gap-3">
+                    <button
+                        type="submit"
+                        class="flex-1 rounded-lg bg-white px-4 py-3 text-purple-600 font-semibold hover:bg-white/90 transition"
+                    >
+                        Save
+                    </button>
+                    <button
+                        type="button"
+                        onclick="closeEditExpenseModal()"
+                        class="flex-1 rounded-lg bg-white/20 px-4 py-3 text-white font-semibold hover:bg-white/30 transition border border-white/50"
+                    >
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
